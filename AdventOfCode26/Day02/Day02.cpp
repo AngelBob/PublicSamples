@@ -16,6 +16,16 @@ static const std::map<char, int> path_index =
     { 'v', 5 }
 };
 
+static const std::map<int, char> index_path =
+{
+    { 1, 'o' },
+    { 2, 'y' },
+    { 3, 'g' },
+    { 4, 'b' },
+    { 5, 'v' },
+    { 6, 'r' }
+};
+
 static bool read_input( std::string& input )
 {
     // Open the input file and read the data.
@@ -74,6 +84,45 @@ static size_t calc_path( const std::string& input )
     return total_path_length;
 }
 
+static size_t rearrange_path( const std::string& input )
+{
+    // Rearrange the path to maximize the total path length.
+    // The maximum path length is achieved by rearranging the path such that the
+    // next step is either to the same color or to the color that is furthest away.
+
+    // The path always starts on red, so the longest possible path would traverse
+    // red -> violet -> blue -> green -> yellow -> orange.
+    // If one of the colors doesn't appear, then the longest path proceeds to the
+    // next color in the sequence.
+
+    // Simply count the number of each color in the input and then calculate the
+    // maximum path length.
+    std::map<char, int> color_count;
+    std::string::const_iterator next = input.cbegin();
+    while( next != input.cend() )
+    {
+        ++color_count[*next];
+        ++next;
+    }
+
+    const size_t wrap_count = path_index.size();
+
+    size_t max_path_length = 0;
+    int current_index = path_index.size();
+    for( int index = index_path.size(); index > 0; --index )
+    {
+        char color = index_path.at( index );
+        if( color_count[ color ] > 0 )
+        {
+            max_path_length += wrap_count - ( current_index - index );
+            max_path_length += wrap_count * ( color_count[ color ] - 1 );
+            current_index = index;
+        }
+    }
+
+    return max_path_length;
+}
+
 int main()
 {
     std::string input;
@@ -86,4 +135,7 @@ int main()
 
     size_t total_path_length = calc_path( input );
     std::cout << "total path length: " << total_path_length << std::endl;
+
+    size_t max_path_length = rearrange_path( input );
+    std::cout << "max path length: " << max_path_length << std::endl;
 }
