@@ -3,7 +3,18 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <string>
+
+static const std::map<char, int> path_index =
+{
+    { 'r', 0 },
+    { 'o', 1 },
+    { 'y', 2 },
+    { 'g', 3 },
+    { 'b', 4 },
+    { 'v', 5 }
+};
 
 static bool read_input( std::string& input )
 {
@@ -33,6 +44,36 @@ static bool read_input( std::string& input )
     return true;
 }
 
+static size_t calc_path( const std::string& input )
+{
+    size_t total_path_length = 0;
+    int first_index = 0;
+
+    std::string::const_iterator next = input.cbegin();
+    while( next != input.cend() )
+    {
+        int next_index = path_index.at( *next );
+
+        if( first_index == next_index )
+        {
+            total_path_length += path_index.size();
+        }
+        else if( first_index < next_index )
+        {
+            total_path_length += next_index - first_index;
+        }
+        else
+        {
+            total_path_length += next_index - first_index + path_index.size();
+        }
+
+        first_index = next_index;
+        ++next;
+    }
+
+    return total_path_length;
+}
+
 int main()
 {
     std::string input;
@@ -43,5 +84,6 @@ int main()
         return -1;
     }
 
-    std::cout << "Exiting." << std::endl;
+    size_t total_path_length = calc_path( input );
+    std::cout << "total path length: " << total_path_length << std::endl;
 }
