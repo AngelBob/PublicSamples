@@ -4,7 +4,9 @@
 #include <fstream>
 #include <iostream>
 
-static bool read_input()
+#include "Tree.hpp"
+
+static bool read_input( std::vector<std::string>& map )
 {
     // Open the input file and read the data.
     // Step 1: open the input file.
@@ -24,20 +26,40 @@ static bool read_input()
     std::string line;
     while( std::getline( file, line ) )
     {
+        map.push_back( line );
     }
 
     // Step 3: return success or failure.
-    return true;
+    return ( map[0].size() == map.size() );
 }
 
 
 int main()
 {
-    std::string input;
+    std::vector<std::string> map;
 
     // Read the raw data from the input file.
-    if( !read_input() )
+    if( !read_input( map ) )
     {
         return -1;
     }
+
+    size_t squares = 0;
+    uint16_t row = 0;
+    for( const std::string& row_text : map )
+    {
+        uint16_t col = 0;
+        for( const char& c : row_text )
+        {
+            if( c == '#' )
+            {
+                Tree tree( row, col, map );
+                squares += tree.get_count();
+            }
+            ++col;
+        }
+        ++row;
+    }
+
+    std::cout << "Total squares: " << squares << std::endl;
 }
