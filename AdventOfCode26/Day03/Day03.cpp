@@ -45,6 +45,7 @@ int main()
     }
 
     size_t squares = 0;
+    size_t rotations = 0;
     uint16_t row = 0;
     for( const std::string& row_text : map )
     {
@@ -55,11 +56,13 @@ int main()
             {
                 Tree tree( row, col, map );
                 squares += tree.get_count();
+                rotations += tree.get_count( true );
             }
             ++col;
         }
         ++row;
     }
 
-    std::cout << "Total squares: " << squares << std::endl;
+    std::cout << "Pure squares: " << squares << std::endl;
+    std::cout << "All squares: " << rotations << std::endl;
 }
