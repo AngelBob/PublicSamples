@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 4.2)
 project(AllProjects)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -16,10 +16,14 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/_BUILD/obj/$<$<CONFIG:Deb
 set(SUBPROJECT "")
 
 file(GLOB project_dirs RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} [^_.]*)
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
-    list(FILTER project_dirs EXCLUDE REGEX "^(TextAdventures)$")
-else()
-    list(FILTER project_dirs EXCLUDE REGEX "^(TextAdventures|CUDASample)$")
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    list(FILTER project_dirs EXCLUDE REGEX "^TextAdventures$")
+endif()
+
+set(BUILD_CUDA OFF CACHE BOOL "Includes CUDASample project")
+if(NOT BUILD_CUDA)
+    MESSAGE(STATUS "BUILD_CUDA is off, skipping CUDASample project.")
+    list(FILTER project_dirs EXCLUDE REGEX "^CUDASample$")
 endif()
 
 foreach(subdir ${project_dirs})
@@ -45,14 +49,15 @@ add_custom_target(clean_all
 )
 
 # Print available targets as a helper message at configure time
+cmake_path(GET CMAKE_BINARY_DIR STEM cmake_cache)
 message(STATUS "")
 message(STATUS "Available build targets:")
-message(STATUS "  cmake --build . --target <project>   (build one project)")
-message(STATUS "  cmake --build .                      (build all projects)")
+message(STATUS "  cmake --build ${cmake_cache} --target <project>   (build one project)")
+message(STATUS "  cmake --build ${cmake_cache}                      (build all projects)")
 message(STATUS "")
 message(STATUS "Available clean targets:")
 foreach(SUBPROJECT ${SUBPROJECTS})
-    message(STATUS "  cmake --build . --target clean_${SUBPROJECT}")
+    message(STATUS "  cmake --build ${cmake_cache} --target clean_${SUBPROJECT}")
 endforeach()
-message(STATUS "  cmake --build . --target clean_all")
+message(STATUS "  cmake --build ${cmake_cache} --target clean_all")
 message(STATUS "")
