@@ -52,4 +52,14 @@ int main()
     }
 
     std::cout << "Total instructions: " << total_instructions << std::endl;
+
+    total_instructions = 0;
+    std::string appended_code;
+    for( const auto& code : bar_codes )
+    {
+        appended_code += code;
+    }
+
+    BarCodeBuilder bar_code_long( appended_code );
+    std::cout << "Total instructions: " << bar_code_long.get_instruction_count() << std::endl;
 }
