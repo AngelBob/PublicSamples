@@ -2,8 +2,11 @@
 //
 #include <fstream>
 #include <iostream>
+#include <vector>
 
-static bool read_input()
+#include "BarCodeBuilder.hpp"
+
+static bool read_input( std::vector<std::string>& bar_codes )
 {
     // Open the input file and read the data.
     // Step 1: open the input file.
@@ -23,6 +26,7 @@ static bool read_input()
     std::string line;
     while( std::getline( file, line ) )
     {
+        bar_codes.push_back( line );
     }
 
     // Step 3: return success or failure.
@@ -32,9 +36,20 @@ static bool read_input()
 
 int main()
 {
+    std::vector<std::string> bar_codes;
+
     // Read the raw data from the input file.
-    if( !read_input() )
+    if( !read_input( bar_codes ) )
     {
         return -1;
     }
+
+    size_t total_instructions = 0;
+    for( const auto& code : bar_codes )
+    {
+        BarCodeBuilder bar_code( code );
+        total_instructions += bar_code.get_instruction_count();
+    }
+
+    std::cout << "Total instructions: " << total_instructions << std::endl;
 }
