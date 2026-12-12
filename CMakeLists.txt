@@ -16,6 +16,8 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/_BUILD/obj/$<$<CONFIG:Deb
 set(SUBPROJECT "")
 
 file(GLOB project_dirs RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} [^_.]*)
+list(FILTER project_dirs EXCLUDE REGEX Anators )
+
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
     list(FILTER project_dirs EXCLUDE REGEX "^TextAdventures$")
 endif()
