@@ -2,8 +2,11 @@
 //
 #include <fstream>
 #include <iostream>
+#include <string>
 
-static bool read_input( void )
+#include "KeyPad.hpp"
+
+static bool read_input( std::string& buttons )
 {
     // Open the input file and read the data.
     // Step 1: open the input file.
@@ -23,6 +26,8 @@ static bool read_input( void )
     std::string line;
     while( std::getline( file, line ) )
     {
+        buttons += line;
+        buttons += " ";
     }
 
     // Step 3: return success or failure.
@@ -32,9 +37,15 @@ static bool read_input( void )
 
 int main()
 {
+    std::string buttons;
+
     // Read the raw data from the input file.
-    if( !read_input() )
+    if( !read_input( buttons ) )
     {
         return -1;
     }
+
+    KeyPad<3> microwave( buttons );
+
+    std::cout << "Sum of the values: " << microwave.get_sum() << std::endl;
 }
