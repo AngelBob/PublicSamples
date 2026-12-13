@@ -165,7 +165,7 @@ private:
     char   m_op;
 };
 
-template<size_t max_presses>
+template<size_t op_limit, bool is_max_presses = true>
 class KeyPad
 {
     KeyPad() = delete;
@@ -234,10 +234,16 @@ private:
         m_values.emplace( 0, true );
 
         size_t press = 1;
+        int64_t max_value = std::numeric_limits<int64_t>::max();
+        if constexpr ( !is_max_presses )
+        {
+            max_value = std::pow( 10, op_limit );
+        }
+
         while( !queue.empty() )
         {
             std::pair<int64_t, size_t> current = queue.front();
-            if( current.second < max_presses )
+            if( current.second < op_limit || !is_max_presses )
             {
                 // Calculate and store the final value (keep only unique entries).
                 // And move to the next button permutation.
@@ -247,7 +253,8 @@ private:
                     int64_t keypad_value = current.first;
 
                     keypad_value = button.do_op( keypad_value );
-                    if( !m_values.contains( keypad_value ) )
+                    if( !m_values.contains( keypad_value ) &&
+                        keypad_value < max_value )
                     {
                         m_values.emplace( keypad_value, true );
                         queue.emplace_back( keypad_value, current.second + 1 );

@@ -46,6 +46,8 @@ int main()
     }
 
     KeyPad<3> microwave( buttons );
-
     std::cout << "Sum of the values: " << microwave.get_sum() << std::endl;
+
+    KeyPad<4, false> microwave2( buttons );
+    std::cout << "Sum of the values: " << microwave2.get_sum() << std::endl;
 }
