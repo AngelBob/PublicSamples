@@ -75,4 +75,12 @@ int main()
 
     GridBuilder gb( node_map );
     std::cout << "The id in the middle is: " << gb.get_central_node() << std::endl;
+
+    const std::array<std::pair<size_t, size_t>, 3> orientation = {{
+        { 47, 30 },
+        { 29, 59 },
+        { 56, 35 }
+    }};
+    std::pair<size_t, size_t> coords = gb.orient_grid( orientation );
+    std::cout << "The coordinates of id 2026 are: " << coords.first << "," << coords.second << std::endl;
 }

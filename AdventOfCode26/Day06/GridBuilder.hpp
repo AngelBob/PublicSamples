@@ -1,3 +1,4 @@
+#include <array>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -79,6 +80,128 @@ public:
         size_t middle = ( m_dimension / 2 ); // zero-based indices.
 
         return m_grid[ middle ][ middle ];
+    }
+
+    std::pair<size_t, size_t> orient_grid(
+        const std::array<std::pair<size_t, size_t>, 3>& orientation
+    )
+    {
+        // There are size operations that are available here:
+        // 1) horizontal translation:
+        //        row_next = row; col_next = col + T
+        // 2) vertical translation:
+        //        row_next = row + T; col_next = col
+        // 3) clockwise rotation:
+        //        row_next = col; col_next = max_col - row
+        // 4) counter-clockwise rotation:
+        //        row_next = max_row - col; col = row
+        // 5) horizontal flip:
+        //        row_next = row; col_next = max_col - col
+        // 6) vertical flip
+        //        row_next = max_row - row; col_next = col
+        // Find the set of operations that places the current orientation into
+        // the desired orientation.
+
+        // Calculate the relative positions between the three points for both
+        // the existing and target points.
+        std::array<std::pair<int64_t, int64_t>, 3> cur_offsets;
+        std::array<std::pair<int64_t, int64_t>, 3> target_offsets;
+
+        for( size_t idx = 0; idx < cur_offsets.size(); ++idx )
+        {
+            size_t next_idx = idx + 1;
+            if( next_idx >= cur_offsets.size() )
+            {
+                next_idx = 0;
+            }
+
+            target_offsets[ idx ] = std::make_pair(
+                orientation[ next_idx ].first - orientation[ idx ].first,
+                orientation[ next_idx ].second - orientation[ idx ].second );
+        }
+
+        // Apply flips and rotations until the points match.
+        do
+        {
+            for( size_t idx = 0; idx < cur_offsets.size(); ++idx )
+            {
+                size_t next_idx = idx + 1;
+                if( next_idx >= cur_offsets.size() )
+                {
+                    next_idx = 0;
+                }
+
+                cur_offsets[ idx ] = std::make_pair(
+                    m_orientation[ next_idx ].first - m_orientation[ idx ].first,
+                    m_orientation[ next_idx ].second - m_orientation[ idx ].second );
+            }
+
+            if( cur_offsets[ 0 ].first == -target_offsets[ 0 ].first )
+            {
+                // This is a vertical flip.
+                // Apply the flip to the four points.
+                for( auto& [ r, c ] : m_orientation )
+                {
+                    size_t new_row = ( m_dimension - 1 ) - r;
+                    size_t new_col = c;
+
+                    r = new_row;
+                    c = new_col;
+                }
+            }
+            else if( cur_offsets[ 0 ].second == -target_offsets[ 0 ].second )
+            {
+                // This is a horizontal flip.
+                // Apply the flip to the four points.
+                for( auto& [ r, c ] : m_orientation )
+                {
+                    size_t new_row = r;
+                    size_t new_col = ( m_dimension - 1 ) - c;
+
+                    r = new_row;
+                    c = new_col;
+                }
+            }
+            else if( cur_offsets[ 0 ].first == -target_offsets[ 0 ].second )
+            {
+                // This is a clockwise rotation.
+                // Apply the rotation to the four points.
+                for( auto& [ r, c ] : m_orientation )
+                {
+                    size_t new_row = c;
+                    size_t new_col = ( m_dimension - 1 ) - r;
+
+                    r = new_row;
+                    c = new_col;
+                }
+            }
+            else if( cur_offsets[ 0 ].first == target_offsets[ 0 ].second )
+            {
+                // This is a counter clockwise rotation.
+                // Apply the rotation to the four points.
+                for( auto& [ r, c ] : m_orientation )
+                {
+                    size_t new_row = ( m_dimension - 1 ) - c;
+                    size_t new_col = r;
+
+                    r = new_row;
+                    c = new_col;
+                }
+            }
+        } while( cur_offsets[ 0 ] != target_offsets[ 0 ] );
+
+        // Now, it should be a matter of applying the horizontal and vertical
+        // offset translations.
+        size_t v_offset = orientation[ 0 ].first - m_orientation[ 0 ].first;
+        size_t h_offset = orientation[ 0 ].second - m_orientation[ 0 ].second;
+
+        for( auto& [ r, c ] : m_orientation )
+        {
+            r += v_offset;
+            c += h_offset;
+        }
+
+        return std::make_pair( m_orientation[ 3 ].first, m_orientation[ 3 ].second );
     }
 
     private:
@@ -182,6 +305,19 @@ public:
         }
     }
 
+    inline void track_orientation( int32_t id, size_t row, size_t col )
+    {
+        int32_t index = id - 1;
+        if( index < m_orientation.size() )
+        {
+            m_orientation[ index ] = std::make_pair( row, col );
+        }
+        else if( 2026 == id )
+        {
+            m_orientation.back() = std::make_pair( row, col );
+        }
+    }
+
     inline void fill_interior(
         const std::map<int32_t, std::list<int32_t>>& node_map
     )
@@ -212,6 +348,7 @@ public:
                     if( m_interior_nodes.end() != pos )
                     {
                         m_grid[ row ][ col ] = id;
+                        track_orientation( id, row, col );
                         m_interior_nodes.erase( pos );
                         break;
                     }
@@ -268,6 +405,7 @@ public:
     std::list<int32_t> m_corners;
     std::list<int32_t> m_edge_nodes;
     std::list<int32_t> m_interior_nodes;
+    std::array<std::pair<size_t, size_t>, 4> m_orientation;
 
     Grid m_grid;
 };
