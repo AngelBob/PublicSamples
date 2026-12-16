@@ -2,8 +2,12 @@
 //
 #include <fstream>
 #include <iostream>
+#include <map>
+#include <string>
 
-static bool read_input( void )
+#include "NodeTree.hpp"
+
+static bool read_input( NodeTree& node_map )
 {
     // Open the input file and read the data.
     // Step 1: open the input file.
@@ -23,18 +27,23 @@ static bool read_input( void )
     std::string line;
     while( std::getline( file, line ) )
     {
+        node_map.insert_node( line );
     }
 
     // Step 3: return success or failure.
     return true;
 }
 
-
 int main()
 {
+    NodeTree tree;
     // Read the raw data from the input file.
-    if( !read_input() )
+    if( !read_input( tree ) )
     {
         return -1;
     }
+
+    std::pair<int32_t, int32_t> location( 0, 0 );
+    tree.get_node_location( "SHOVEL", location );
+    std::cout << "SHOVEL is at: " << location.first << "," << location.second << std::endl;
 }
